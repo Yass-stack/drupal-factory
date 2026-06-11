@@ -1,0 +1,57 @@
+services:
+  drupal:
+    image: drupal:10-php8.3-apache
+    ports:
+      - "8080:80"
+    volumes:
+      - ../drupal/web:/var/www/html
+      - ../drupal/vendor:/var/www/vendor
+      - drupal_files:/var/www/html/sites/default/files
+    environment:
+      - DRUPAL_DB_HOST=db
+      - DRUPAL_DB_NAME=${DRUPAL_DB_NAME:-drupal}
+      - DRUPAL_DB_USER=${DRUPAL_DB_USER:-drupal}
+      - DRUPAL_DB_PASSWORD=${DRUPAL_DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - drupal_net
+
+  db:
+    image: mysql:8.0
+    volumes:
+      - db_data:/var/lib/mysql
+    environment:
+      - MYSQL_DATABASE=${DRUPAL_DB_NAME:-drupal}
+      - MYSQL_USER=${DRUPAL_DB_USER:-drupal}
+      - MYSQL_PASSWORD=${DRUPAL_DB_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - drupal_net
+
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    ports:
+      - "5173:5173"
+    volumes:
+      - ../frontend:/app
+    command: sh -c "npm install && npm run dev -- --host"
+    environment:
+      - VITE_DRUPAL_URL=${VITE_DRUPAL_URL:-http://localhost:8080}
+    networks:
+      - drupal_net
+
+volumes:
+  db_data:
+  drupal_files:
+
+networks:
+  drupal_net:
+    driver: bridge

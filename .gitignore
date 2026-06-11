@@ -1,0 +1,30 @@
+# Env
+.env
+.env.local
+
+# Drupal
+drupal/vendor/
+drupal/web/core/
+drupal/web/modules/contrib/
+drupal/web/themes/contrib/
+drupal/web/profiles/contrib/
+drupal/web/sites/*/files/
+drupal/web/sites/*/private/
+drupal/web/sites/*/settings.php
+drupal/web/sites/*/settings.local.php
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Docker
+docker/data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
